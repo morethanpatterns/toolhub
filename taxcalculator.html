@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ghana Tax Calculator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1efe9;
+      --bg-2: #e6ecef;
+      --card: #ffffff;
+      --text: #1b2430;
+      --muted: #5b6470;
+      --border: #d6d0c8;
+      --primary: #0f766e;
+      --accent-2: #b45309;
+      --success: #15803d;
+      --danger: #b42318;
+      --shadow: 0 10px 30px rgba(12, 20, 24, 0.08);
+      --input-bg: #fbfaf7;
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1216;
+      --bg-2: #101921;
+      --card: #151b22;
+      --text: #e9edf2;
+      --muted: #a7b0bb;
+      --border: #233040;
+      --primary: #2dd4bf;
+      --accent-2: #f59e0b;
+      --success: #22c55e;
+      --danger: #f87171;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --input-bg: #10161d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Avenir", "Gill Sans", "Trebuchet MS", "Candara", sans-serif;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(15, 118, 110, 0.08), transparent 42%),
+        radial-gradient(circle at 85% 0%, rgba(180, 83, 9, 0.08), transparent 45%),
+        repeating-linear-gradient(130deg, rgba(0, 0, 0, 0.02) 0 1px, transparent 1px 7px);
+      min-height: 100vh;
+      padding-bottom: 4rem;
+    }
+
+    [data-theme="dark"] body {
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(45, 212, 191, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 0%, rgba(245, 158, 11, 0.12), transparent 50%),
+        repeating-linear-gradient(130deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 7px);
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+    }
+
+    .page {
+      width: min(1200px, 92vw);
+      margin: 1.5rem auto 2rem;
+      display: grid;
+      gap: 1.3rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-text {
+      max-width: 520px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 150px;
+    }
+
+    .field.compact {
+      min-width: 120px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      height: 38px;
+      padding: 0.6rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 0.95rem;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(12, 20, 24, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .switch input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .slider {
+      width: 44px;
+      height: 24px;
+      background: var(--border);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .slider::after {
+      content: "";
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .slider::after {
+      transform: translateX(20px);
+    }
+
+    .switch-label {
+      white-space: nowrap;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.3rem;
+      align-items: start;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.2rem;
+    }
+
+    .note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .card-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 320px;
+    }
+
+    .mode {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .pill {
+      padding: 0.85rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      cursor: pointer;
+      background: var(--input-bg);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .pill input {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      margin-top: 0.15rem;
+    }
+
+    .pill strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .pill.active {
+      border-color: rgba(15, 118, 110, 0.4);
+      background: rgba(15, 118, 110, 0.08);
+    }
+
+    [data-theme="dark"] .pill.active {
+      border-color: rgba(45, 212, 191, 0.35);
+      background: rgba(45, 212, 191, 0.16);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .tax-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      min-width: 620px;
+      table-layout: fixed;
+    }
+
+    .tax-table th,
+    .tax-table td {
+      padding: 0.7rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .tax-table th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      z-index: 1;
+    }
+
+    .tax-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tax-table tr:hover {
+      background: var(--bg-2);
+    }
+
+    .num {
+      text-align: right;
+    }
+
+    .num input {
+      text-align: right;
+    }
+
+    .line-total {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .table-actions {
+      margin-top: 0.8rem;
+    }
+
+    .remove {
+      cursor: pointer;
+      color: var(--danger);
+      font-weight: 700;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 0.2rem 0.4rem;
+      font-size: 1.2rem;
+      line-height: 1;
+      transition: border-color 0.2s, background 0.2s;
+      border-radius: 8px;
+    }
+
+    .remove:hover {
+      border-color: rgba(180, 35, 24, 0.3);
+      background: rgba(180, 35, 24, 0.08);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      background: var(--bg-2);
+      display: grid;
+      gap: 0.45rem;
+      position: relative;
+    }
+
+    [data-theme="dark"] .stat-card {
+      background: var(--card);
+    }
+
+    .stat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0.2rem 0.35rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .quick-card {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0.5rem 0;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .total-line strong {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .report-card {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .report-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .report-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .report-subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .report-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .report-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      table-layout: fixed;
+      min-width: 560px;
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 0.7rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .report-table th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--card);
+    }
+
+    .report-table .num {
+      text-align: right;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 1rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .metric {
+      min-width: 0;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .metric .value {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .report-footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .history-card h2 {
+      font-size: 1.2rem;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.8rem;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 0.8rem;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      background: var(--bg-2);
+      display: grid;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .history-item:hover {
+      border-color: rgba(15, 118, 110, 0.3);
+      background: var(--card);
+      box-shadow: 0 6px 16px rgba(12, 20, 24, 0.12);
+    }
+
+    .history-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .history-meta {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .history-time {
+      font-weight: 700;
+    }
+
+    .history-line {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .history-total {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .history-empty {
+      font-size: 0.9rem;
+      color: var(--muted);
+      padding: 0.6rem 0.2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hero-actions {
+        justify-content: flex-start;
+      }
+
+      .action-group {
+        width: 100%;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 1rem;
+      }
+
+      .tax-table {
+        min-width: 520px;
+      }
+
+      .btn {
+        height: 36px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding-bottom: 0;
+      }
+
+      .page > :not(#snapshotCard) {
+        display: none;
+      }
+
+      #snapshotCard {
+        box-shadow: none;
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="card hero">
+      <div class="hero-text">
+        <span class="badge">Ghana Tax Tool</span>
+        <h1>Tax Calculator</h1>
+        <p>Calculate VAT, GETFund, NHIL, and Covid-19 levies in a calm, clean summary.</p>
+      </div>
+      <div class="hero-actions">
+        <div class="field compact">
+          <label for="decimalPlaces">Decimals</label>
+          <select id="decimalPlaces">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="themeToggle" />
+          <span class="slider"></span>
+          <span class="switch-label" id="themeLabel">Dark mode</span>
+        </label>
+        <div class="action-group">
+          <button class="btn btn-primary" id="copyWhatsApp" type="button">Copy Output</button>
+          <button class="btn btn-ghost" id="exportPDF" type="button">PDF / Print</button>
+          <button class="btn btn-ghost" id="exportScreenshot" type="button">Screenshot</button>
+          <button class="btn btn-ghost" id="exportCSV" type="button">CSV</button>
+          <button class="btn btn-danger" id="resetAll" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Invoice Inputs</h2>
+            <p class="note">Add items and quantities. Switch the tax mode when needed.</p>
+          </div>
+          <div class="card-meta" id="modeNote">Forward calculation from tax-exclusive prices.</div>
+        </div>
+
+        <div class="mode">
+          <label class="pill active">
+            <input type="radio" name="mode" value="exclusive" checked>
+            <div>
+              <strong>Tax-exclusive prices</strong>
+              <span class="note">Enter prices without levies; I add everything for you.</span>
+            </div>
+          </label>
+          <label class="pill">
+            <input type="radio" name="mode" value="inclusive">
+            <div>
+              <strong>Tax-inclusive prices</strong>
+              <span class="note">Feed me final prices; I reverse engineer the tax stack.</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tax-table">
+            <thead>
+              <tr>
+                <th style="width: 32%;">Item</th>
+                <th class="num" style="width: 22%;">Price <span id="priceLabel">(excl. tax)</span></th>
+                <th class="num" style="width: 16%;">Qty</th>
+                <th class="num" style="width: 20%;">Line total</th>
+                <th style="width: 10%;"></th>
+              </tr>
+            </thead>
+            <tbody id="items"></tbody>
+          </table>
+        </div>
+
+        <div class="table-actions">
+          <button class="btn btn-ghost" id="addRow" type="button">+ Add item</button>
+        </div>
+      </section>
+
+      <aside class="card quick-card">
+        <div>
+          <h2>Quick Reverse</h2>
+          <p class="note">Have only the grand total? Drop it here to unstack the taxes.</p>
+        </div>
+        <div class="field">
+          <label for="quickFinal">Final total (tax-inclusive)</label>
+          <input type="number" id="quickFinal" placeholder="e.g. 1000" min="0" step="0.01">
+        </div>
+        <div class="divider"></div>
+        <div class="summary-list">
+          <div class="total-line"><span>Implied base</span><strong id="quickBase">GH₵ 0.00</strong></div>
+          <div class="total-line"><span>GETFund 2.5%</span><span id="quickGetfund">GH₵ 0.00</span></div>
+          <div class="total-line"><span>NHIL 2.5%</span><span id="quickNhil">GH₵ 0.00</span></div>
+          <div class="total-line"><span>Covid-19 1%</span><span id="quickCovid">GH₵ 0.00</span></div>
+          <div class="total-line"><span>Subtotal after levies</span><span id="quickSub">GH₵ 0.00</span></div>
+          <div class="total-line"><span>VAT 15%</span><span id="quickVat">GH₵ 0.00</span></div>
+          <div class="total-line"><span>Total taxes</span><span id="quickAllTaxes">GH₵ 0.00</span></div>
+          <div class="divider"></div>
+          <div class="total-line"><span>Recomputed total</span><strong id="quickTotal">GH₵ 0.00</strong></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Results Summary</h2>
+          <p class="note">Updated automatically as you type.</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Base total</span>
+            <button class="copy-btn" data-copy="baseTotal" title="Copy">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="stat-value" id="baseTotal">GH₵ 0.00</div>
+          <div class="stat-note">Sum of items before any levies or VAT.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">GETFund (2.5%)</span>
+            <button class="copy-btn" data-copy="getfund" title="Copy">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="stat-value" id="getfund">GH₵ 0.00</div>
+          <div class="stat-note">Education Trust Fund levy.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">NHIL (2.5%)</span>
+            <button class="copy-btn" data-copy="nhil" title="Copy">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="stat-value" id="nhil">GH₵ 0.00</div>
+          <div class="stat-note">National Health Insurance Levy.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Covid-19 (1%)</span>
+            <button class="copy-btn" data-copy="covid" title="Copy">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="stat-value" id="covid">GH₵ 0.00</div>
+          <div class="stat-note">Covid-19 Health Recovery Levy.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Total levies</span>
+            <button class="copy-btn" data-copy="levyTotal" title="Copy">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="stat-value" id="levyTotal">GH₵ 0.00</div>
+          <div class="stat-note">Sum of GETFund + NHIL + Covid-19.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Subtotal after levies</span>
+            <button class="copy-btn" data-copy="subTotal" title="Copy">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="stat-value" id="subTotal">GH₵ 0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">VAT (15%)</span>
+            <button class="copy-btn" data-copy="vat" title="Copy">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="stat-value" id="vat">GH₵ 0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Total taxes</span>
+            <button class="copy-btn" data-copy="allTaxes" title="Copy">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="stat-value" id="allTaxes">GH₵ 0.00</div>
+          <div class="stat-note">Sum of VAT + all levies.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header">
+            <span class="stat-label">Final amount</span>
+            <button class="copy-btn" data-copy="finalTotal" title="Copy">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="stat-value" id="finalTotal">GH₵ 0.00</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card report-card" id="snapshotCard">
+      <div class="report-header">
+        <div>
+          <div class="report-title">Saved Snapshot</div>
+          <div class="report-subtitle" id="snapshotTimestamp">No snapshot yet.</div>
+        </div>
+        <div class="report-meta">
+          <div>Mode: <span id="snapshotMode">Tax-exclusive</span></div>
+          <div>Items: <span id="snapshotItemCount">0</span></div>
+          <div>Decimals: <span id="snapshotDecimals">2</span></div>
+        </div>
+      </div>
+      <div class="report-table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th style="width: 40%;">Item</th>
+              <th class="num" style="width: 20%;">Price <span id="snapshotPriceLabel">(excl. tax)</span></th>
+              <th class="num" style="width: 15%;">Qty</th>
+              <th class="num" style="width: 25%;">Line total</th>
+            </tr>
+          </thead>
+          <tbody id="snapshotItems">
+            <tr>
+              <td class="empty-row" colspan="4">No items yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="summary-grid">
+        <div class="metric">
+          <div class="label">Base total</div>
+          <div class="value" id="snapshotBase">GH₵ 0.00</div>
+        </div>
+        <div class="metric">
+          <div class="label">GETFund</div>
+          <div class="value" id="snapshotGetfund">GH₵ 0.00</div>
+        </div>
+        <div class="metric">
+          <div class="label">NHIL</div>
+          <div class="value" id="snapshotNhil">GH₵ 0.00</div>
+        </div>
+        <div class="metric">
+          <div class="label">Covid-19</div>
+          <div class="value" id="snapshotCovid">GH₵ 0.00</div>
+        </div>
+        <div class="metric">
+          <div class="label">Total levies</div>
+          <div class="value" id="snapshotLevies">GH₵ 0.00</div>
+        </div>
+        <div class="metric">
+          <div class="label">Subtotal</div>
+          <div class="value" id="snapshotSubtotal">GH₵ 0.00</div>
+        </div>
+        <div class="metric">
+          <div class="label">VAT</div>
+          <div class="value" id="snapshotVat">GH₵ 0.00</div>
+        </div>
+        <div class="metric">
+          <div class="label">Total taxes</div>
+          <div class="value" id="snapshotAllTaxes">GH₵ 0.00</div>
+        </div>
+        <div class="metric">
+          <div class="label">Final amount</div>
+          <div class="value" id="snapshotFinal">GH₵ 0.00</div>
+        </div>
+      </div>
+      <div class="report-footer">Generated by ToolHub Tax Calculator</div>
+    </section>
+
+    <section class="card history-card">
+      <div class="history-header">
+        <div>
+          <h2>Calculation History</h2>
+          <p class="note">Tap a snapshot to reload it.</p>
+        </div>
+        <button class="btn btn-ghost" id="clearHistory" type="button">Clear</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">No calculations yet. Your recent calculations will appear here.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const itemsBody = document.getElementById('items');
+    const addRowBtn = document.getElementById('addRow');
+    const priceLabel = document.getElementById('priceLabel');
+    const modeNote = document.getElementById('modeNote');
+    const quickFinal = document.getElementById('quickFinal');
+    const decimalPlacesSelect = document.getElementById('decimalPlaces');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    const exportScreenshot = document.getElementById('exportScreenshot');
+    const exportPDF = document.getElementById('exportPDF');
+    const exportCSV = document.getElementById('exportCSV');
+    const copyWhatsApp = document.getElementById('copyWhatsApp');
+    const historyList = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistory');
+    const resetAllBtn = document.getElementById('resetAll');
+
+    const snapshotTimestamp = document.getElementById('snapshotTimestamp');
+    const snapshotMode = document.getElementById('snapshotMode');
+    const snapshotItemCount = document.getElementById('snapshotItemCount');
+    const snapshotDecimals = document.getElementById('snapshotDecimals');
+    const snapshotPriceLabel = document.getElementById('snapshotPriceLabel');
+    const snapshotItems = document.getElementById('snapshotItems');
+    const snapshotBase = document.getElementById('snapshotBase');
+    const snapshotGetfund = document.getElementById('snapshotGetfund');
+    const snapshotNhil = document.getElementById('snapshotNhil');
+    const snapshotCovid = document.getElementById('snapshotCovid');
+    const snapshotLevies = document.getElementById('snapshotLevies');
+    const snapshotSubtotal = document.getElementById('snapshotSubtotal');
+    const snapshotVat = document.getElementById('snapshotVat');
+    const snapshotAllTaxes = document.getElementById('snapshotAllTaxes');
+    const snapshotFinal = document.getElementById('snapshotFinal');
+
+    const currencySymbol = 'GH₵';
+
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+
+    if (themeToggle) {
+      themeToggle.checked = currentTheme === 'dark';
+    }
+
+    const updateThemeLabel = () => {
+      if (!themeLabel) {
+        return;
+      }
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeLabel.textContent = isDark ? 'Dark mode' : 'Light mode';
+    };
+
+    updateThemeLabel();
+
+    let decimalPlaces = parseInt(localStorage.getItem('decimalPlaces') || '2');
+    let history = JSON.parse(localStorage.getItem('taxHistory') || '[]');
+
+    const round = (val, decimals = null) => {
+      const dp = decimals !== null ? decimals : decimalPlaces;
+      const factor = 10 ** dp;
+      return Math.round((Number(val) + Number.EPSILON) * factor) / factor;
+    };
+
+    const currency = (val, decimals = null) => {
+      const dp = decimals !== null ? decimals : decimalPlaces;
+      const num = Number(val || 0);
+      const formatted = num.toLocaleString('en-US', {
+        minimumFractionDigits: dp,
+        maximumFractionDigits: dp
+      });
+      return `${currencySymbol} ${formatted}`;
+    };
+
+    const stripCurrency = (text) => text.replace(/[^0-9.-]/g, '');
+
+    const getCurrencyValue = (id) => {
+      const value = stripCurrency(document.getElementById(id).textContent);
+      return parseFloat(value) || 0;
+    };
+
+    const rates = {
+      getfund: 0.025,
+      nhil: 0.025,
+      covid: 0.01,
+      levyTotal: 0.06,
+      vat: 0.15
+    };
+
+    const setTheme = (theme) => {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      if (themeToggle) {
+        themeToggle.checked = theme === 'dark';
+      }
+      updateThemeLabel();
+    };
+
+    themeToggle.addEventListener('change', (event) => {
+      setTheme(event.target.checked ? 'dark' : 'light');
+    });
+
+    decimalPlacesSelect.value = decimalPlaces;
+    decimalPlacesSelect.addEventListener('change', (event) => {
+      decimalPlaces = parseInt(event.target.value);
+      localStorage.setItem('decimalPlaces', decimalPlaces);
+      calculate();
+      quickReverse();
+    });
+
+    function addRow(name = '', price = '', qty = 1) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" class="item-name" placeholder="Item name" value="${name}"></td>
+        <td class="num"><input type="number" class="item-price" placeholder="0.00" min="0" step="0.01" value="${price}"></td>
+        <td class="num"><input type="number" class="item-qty" placeholder="1" min="0" step="1" value="${qty}"></td>
+        <td class="line-total num">${currencySymbol} 0.00</td>
+        <td><button class="remove" title="Remove row">&times;</button></td>
+      `;
+      itemsBody.appendChild(tr);
+
+      tr.querySelectorAll('input').forEach(input => input.addEventListener('input', calculate));
+      tr.querySelector('.remove').addEventListener('click', () => {
+        tr.remove();
+        calculate();
+      });
+      calculate();
+    }
+
+    function saveToHistory() {
+      const baseTotal = getCurrencyValue('baseTotal');
+      const finalTotal = getCurrencyValue('finalTotal');
+      const vat = getCurrencyValue('vat');
+      const allTaxes = getCurrencyValue('allTaxes');
+      const getfund = getCurrencyValue('getfund');
+      const nhil = getCurrencyValue('nhil');
+      const covid = getCurrencyValue('covid');
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+
+      if (finalTotal === 0) return;
+
+      const historyItem = {
+        timestamp: new Date().toISOString(),
+        baseTotal,
+        finalTotal,
+        vat,
+        allTaxes,
+        mode,
+        items: Array.from(itemsBody.querySelectorAll('tr')).map(row => ({
+          name: row.querySelector('.item-name').value,
+          price: parseFloat(row.querySelector('.item-price').value) || 0,
+          qty: parseFloat(row.querySelector('.item-qty').value) || 0
+        }))
+      };
+
+      history.unshift(historyItem);
+      if (history.length > 15) {
+        history = history.slice(0, 15);
+      }
+      localStorage.setItem('taxHistory', JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      if (history.length === 0) {
+        historyList.innerHTML = '<div class="history-empty">No calculations yet. Your recent calculations will appear here.</div>';
+        return;
+      }
+
+      historyList.innerHTML = history.map((item, index) => {
+        const date = new Date(item.timestamp);
+        const timeStr = date.toLocaleString();
+        return `
+          <div class="history-item" data-index="${index}">
+            <div class="history-main">
+              <div class="history-meta">
+                <div class="history-time">${timeStr}</div>
+                <div class="history-line">Base: ${currency(item.baseTotal)} • Taxes: ${currency(item.allTaxes)}</div>
+                <div class="history-line">Mode: ${item.mode === 'exclusive' ? 'Exclusive' : 'Inclusive'} • Items: ${item.items.length}</div>
+              </div>
+              <div class="history-total">${currency(item.finalTotal)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.history-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const index = parseInt(item.dataset.index);
+          loadHistoryItem(history[index]);
+        });
+      });
+    }
+
+    function loadHistoryItem(item) {
+      itemsBody.innerHTML = '';
+      item.items.forEach(itemData => {
+        addRow(itemData.name, itemData.price.toString(), itemData.qty);
+      });
+      document.querySelector(`input[name="mode"][value="${item.mode}"]`).checked = true;
+      calculate();
+    }
+
+    clearHistoryBtn.addEventListener('click', () => {
+      if (confirm('Clear all calculation history?')) {
+        history = [];
+        localStorage.setItem('taxHistory', JSON.stringify(history));
+        renderHistory();
+      }
+    });
+
+    const updateSnapshot = () => {
+      if (!snapshotItems) {
+        return;
+      }
+
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      const rows = Array.from(itemsBody.querySelectorAll('tr'));
+      const timestamp = new Date().toLocaleString();
+
+      if (snapshotTimestamp) {
+        snapshotTimestamp.textContent = `Last updated ${timestamp}`;
+      }
+      if (snapshotMode) {
+        snapshotMode.textContent = mode === 'exclusive' ? 'Tax-exclusive' : 'Tax-inclusive';
+      }
+      if (snapshotItemCount) {
+        snapshotItemCount.textContent = rows.length;
+      }
+      if (snapshotDecimals) {
+        snapshotDecimals.textContent = decimalPlaces;
+      }
+      if (snapshotPriceLabel) {
+        snapshotPriceLabel.textContent = mode === 'exclusive' ? '(excl. tax)' : '(incl. tax)';
+      }
+
+      if (rows.length === 0) {
+        snapshotItems.innerHTML = '<tr><td class="empty-row" colspan="4">No items yet.</td></tr>';
+      } else {
+        snapshotItems.innerHTML = rows.map(row => {
+          const name = row.querySelector('.item-name').value || 'Unnamed item';
+          const price = parseFloat(row.querySelector('.item-price').value) || 0;
+          const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+          const lineTotal = row.querySelector('.line-total').textContent;
+          return `
+            <tr>
+              <td>${name}</td>
+              <td class="num">${currency(price)}</td>
+              <td class="num">${qty}</td>
+              <td class="num">${lineTotal}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (snapshotBase) snapshotBase.textContent = document.getElementById('baseTotal').textContent;
+      if (snapshotGetfund) snapshotGetfund.textContent = document.getElementById('getfund').textContent;
+      if (snapshotNhil) snapshotNhil.textContent = document.getElementById('nhil').textContent;
+      if (snapshotCovid) snapshotCovid.textContent = document.getElementById('covid').textContent;
+      if (snapshotLevies) snapshotLevies.textContent = document.getElementById('levyTotal').textContent;
+      if (snapshotSubtotal) snapshotSubtotal.textContent = document.getElementById('subTotal').textContent;
+      if (snapshotVat) snapshotVat.textContent = document.getElementById('vat').textContent;
+      if (snapshotAllTaxes) snapshotAllTaxes.textContent = document.getElementById('allTaxes').textContent;
+      if (snapshotFinal) snapshotFinal.textContent = document.getElementById('finalTotal').textContent;
+    };
+
+    function calculate() {
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      document.querySelector(`.pill input[value="${mode}"]`).parentElement.classList.add('active');
+      priceLabel.textContent = mode === 'exclusive' ? '(excl. tax)' : '(incl. tax)';
+      modeNote.textContent = mode === 'exclusive'
+        ? 'Forward calculation from tax-exclusive prices.'
+        : 'Reverse engineering from tax-inclusive prices.';
+
+      let baseTotal = 0;
+      const rows = Array.from(itemsBody.querySelectorAll('tr'));
+
+      rows.forEach(row => {
+        const price = parseFloat(row.querySelector('.item-price').value) || 0;
+        const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+        const lineCell = row.querySelector('.line-total');
+
+        if (mode === 'exclusive') {
+          const line = price * qty;
+          baseTotal += line;
+          lineCell.textContent = currency(line, decimalPlaces);
+        } else {
+          const inclusiveLine = price * qty;
+          const baseLine = inclusiveLine / ((1 + rates.levyTotal) * (1 + rates.vat));
+          baseTotal += baseLine;
+          lineCell.textContent = currency(inclusiveLine, decimalPlaces);
+        }
+      });
+
+      const getfund = baseTotal * rates.getfund;
+      const nhil = baseTotal * rates.nhil;
+      const covid = baseTotal * rates.covid;
+      const getfundDisplay = round(getfund);
+      const nhilDisplay = round(nhil);
+      const covidDisplay = round(covid);
+      const levyDisplay = round(getfundDisplay + nhilDisplay + covidDisplay);
+      const baseDisplay = round(baseTotal);
+      const subDisplay = round(baseDisplay + levyDisplay);
+      const vatDisplay = round(subDisplay * rates.vat);
+      const finalDisplay = round(subDisplay + vatDisplay);
+      const allTaxesDisplay = round(levyDisplay + vatDisplay);
+
+      document.getElementById('baseTotal').textContent = currency(baseDisplay);
+      document.getElementById('getfund').textContent = currency(getfundDisplay);
+      document.getElementById('nhil').textContent = currency(nhilDisplay);
+      document.getElementById('covid').textContent = currency(covidDisplay);
+      document.getElementById('levyTotal').textContent = currency(levyDisplay);
+      document.getElementById('subTotal').textContent = currency(subDisplay);
+      document.getElementById('vat').textContent = currency(vatDisplay);
+      document.getElementById('allTaxes').textContent = currency(allTaxesDisplay);
+      document.getElementById('finalTotal').textContent = currency(finalDisplay);
+
+      updateSnapshot();
+      saveToHistory();
+    }
+
+    function quickReverse() {
+      const total = parseFloat(quickFinal.value) || 0;
+      const subtotal = total / (1 + rates.vat);
+      const base = subtotal / (1 + rates.levyTotal);
+
+      const getfund = base * rates.getfund;
+      const nhil = base * rates.nhil;
+      const covid = base * rates.covid;
+      const levies = getfund + nhil + covid;
+      const subPrecise = base + levies;
+      const vatPrecise = subPrecise * rates.vat;
+
+      const baseDisplay = round(base, decimalPlaces);
+      const getfundDisplay = round(getfund, decimalPlaces);
+      const nhilDisplay = round(nhil, decimalPlaces);
+      const covidDisplay = round(covid, decimalPlaces);
+      const leviesDisplay = round(getfundDisplay + nhilDisplay + covidDisplay, decimalPlaces);
+      const subDisplay = round(baseDisplay + leviesDisplay, decimalPlaces);
+      let vatDisplay = round(vatPrecise, decimalPlaces);
+      let recomputedDisplay = round(subPrecise + vatPrecise, decimalPlaces);
+
+      const remainder = round(total, decimalPlaces) - recomputedDisplay;
+      if (Math.abs(remainder) >= 0.001) {
+        vatDisplay = round(vatDisplay + remainder, decimalPlaces);
+        recomputedDisplay = round(subDisplay + vatDisplay, decimalPlaces);
+      }
+      const allTaxesDisplay = round(leviesDisplay + vatDisplay, decimalPlaces);
+
+      document.getElementById('quickBase').textContent = currency(baseDisplay, decimalPlaces);
+      document.getElementById('quickGetfund').textContent = currency(getfundDisplay, decimalPlaces);
+      document.getElementById('quickNhil').textContent = currency(nhilDisplay, decimalPlaces);
+      document.getElementById('quickCovid').textContent = currency(covidDisplay, decimalPlaces);
+      document.getElementById('quickSub').textContent = currency(subDisplay, decimalPlaces);
+      document.getElementById('quickVat').textContent = currency(vatDisplay, decimalPlaces);
+      document.getElementById('quickAllTaxes').textContent = currency(allTaxesDisplay, decimalPlaces);
+      document.getElementById('quickTotal').textContent = currency(recomputedDisplay, decimalPlaces);
+    }
+
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const id = btn.dataset.copy;
+        const value = document.getElementById(id).textContent;
+        navigator.clipboard.writeText(value).then(() => {
+          btn.style.color = 'var(--primary)';
+          setTimeout(() => {
+            btn.style.color = '';
+          }, 1000);
+        });
+      });
+    });
+
+    exportScreenshot.addEventListener('click', async () => {
+      const card = document.getElementById('snapshotCard');
+      try {
+        const canvas = await html2canvas(card, {
+          backgroundColor: getComputedStyle(document.body).backgroundColor,
+          scale: 2
+        });
+        canvas.toBlob(async (blob) => {
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                'image/png': blob
+              })
+            ]);
+            const originalText = exportScreenshot.textContent;
+            exportScreenshot.textContent = 'Copied!';
+            setTimeout(() => {
+              exportScreenshot.textContent = originalText;
+            }, 2000);
+          } catch (err) {
+            const link = document.createElement('a');
+            link.download = `tax-calculator-${new Date().toISOString().split('T')[0]}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+          }
+        });
+      } catch (error) {
+        alert('Failed to generate screenshot. Please try again.');
+      }
+    });
+
+    exportPDF.addEventListener('click', async () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('p', 'mm', 'a4');
+      const card = document.getElementById('snapshotCard');
+
+      try {
+        const canvas = await html2canvas(card, {
+          backgroundColor: getComputedStyle(document.body).backgroundColor,
+          scale: 2
+        });
+
+        const imgData = canvas.toDataURL('image/png');
+        const imgWidth = 210;
+        const pageHeight = 297;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 0;
+
+        doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft >= 0) {
+          position = heightLeft - imgHeight;
+          doc.addPage();
+          doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        doc.save(`tax-calculator-${new Date().toISOString().split('T')[0]}.pdf`);
+      } catch (error) {
+        alert('Failed to generate PDF. Please try again.');
+      }
+    });
+
+    exportCSV.addEventListener('click', () => {
+      const rows = Array.from(itemsBody.querySelectorAll('tr'));
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+
+      let csv = 'Item,Price,Qty,Line Total\n';
+      rows.forEach(row => {
+        const name = row.querySelector('.item-name').value || '';
+        const price = row.querySelector('.item-price').value || '0';
+        const qty = row.querySelector('.item-qty').value || '0';
+        const lineTotal = stripCurrency(row.querySelector('.line-total').textContent);
+        csv += `"${name}",${price},${qty},${lineTotal}\n`;
+      });
+
+      csv += '\n';
+      csv += `Mode,${mode}\n`;
+      csv += `Base Total,${stripCurrency(document.getElementById('baseTotal').textContent)}\n`;
+      csv += `GETFund,${stripCurrency(document.getElementById('getfund').textContent)}\n`;
+      csv += `NHIL,${stripCurrency(document.getElementById('nhil').textContent)}\n`;
+      csv += `Covid-19,${stripCurrency(document.getElementById('covid').textContent)}\n`;
+      csv += `Total Levies,${stripCurrency(document.getElementById('levyTotal').textContent)}\n`;
+      csv += `Subtotal,${stripCurrency(document.getElementById('subTotal').textContent)}\n`;
+      csv += `VAT,${stripCurrency(document.getElementById('vat').textContent)}\n`;
+      csv += `Total Taxes,${stripCurrency(document.getElementById('allTaxes').textContent)}\n`;
+      csv += `Final Total,${stripCurrency(document.getElementById('finalTotal').textContent)}\n`;
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `tax-calculator-${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+    });
+
+    copyWhatsApp.addEventListener('click', () => {
+      const rows = Array.from(itemsBody.querySelectorAll('tr'));
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      const timestamp = new Date().toLocaleString();
+
+      let text = 'Tax Calculation\n';
+      text += `Date: ${timestamp}\n`;
+      text += `Mode: ${mode === 'exclusive' ? 'Tax-exclusive' : 'Tax-inclusive'}\n\n`;
+
+      if (rows.length > 0) {
+        text += 'Items:\n';
+        rows.forEach((row, index) => {
+          const name = row.querySelector('.item-name').value || `Item ${index + 1}`;
+          const price = parseFloat(row.querySelector('.item-price').value) || 0;
+          const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+          const lineTotal = row.querySelector('.line-total').textContent;
+          text += `${index + 1}. ${name} - ${qty} x ${currency(price)} = ${lineTotal}\n`;
+        });
+        text += '\n';
+      }
+
+      text += 'Totals:\n';
+      text += `Base Total: ${document.getElementById('baseTotal').textContent}\n`;
+      text += `GETFund (2.5%): ${document.getElementById('getfund').textContent}\n`;
+      text += `NHIL (2.5%): ${document.getElementById('nhil').textContent}\n`;
+      text += `Covid-19 (1%): ${document.getElementById('covid').textContent}\n`;
+      text += `Total Levies: ${document.getElementById('levyTotal').textContent}\n`;
+      text += `Subtotal: ${document.getElementById('subTotal').textContent}\n`;
+      text += `VAT (15%): ${document.getElementById('vat').textContent}\n`;
+      text += `Total Taxes: ${document.getElementById('allTaxes').textContent}\n`;
+      text += `Final Amount: ${document.getElementById('finalTotal').textContent}\n`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const originalText = copyWhatsApp.textContent;
+        copyWhatsApp.textContent = 'Copied!';
+        setTimeout(() => {
+          copyWhatsApp.textContent = originalText;
+        }, 2000);
+      }).catch(() => {
+        alert('Failed to copy to clipboard. Please try again.');
+      });
+    });
+
+    document.querySelectorAll('input[name="mode"]').forEach(radio => {
+      radio.addEventListener('change', calculate);
+    });
+    addRowBtn.addEventListener('click', () => addRow());
+    quickFinal.addEventListener('input', quickReverse);
+
+    if (resetAllBtn) {
+      resetAllBtn.addEventListener('click', () => {
+        itemsBody.innerHTML = '';
+        quickFinal.value = '';
+        document.querySelector('input[name="mode"][value="exclusive"]').checked = true;
+        addRow('', '', 1);
+        calculate();
+        quickReverse();
+      });
+    }
+
+    addRow('', '', 1);
+    renderHistory();
+    calculate();
+  </script>
+</body>
+</html>

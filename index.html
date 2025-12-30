@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ToolHub</title>
+  <link rel="stylesheet" href="assets/toolhub.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">ToolHub</div>
+        <div class="tagline">Your tools, one place.</div>
+      </div>
+
+      <div class="search">
+        <label for="toolSearch">Search tools</label>
+        <input id="toolSearch" type="search" placeholder="Search tools" autocomplete="off" />
+      </div>
+
+      <div class="nav-section" data-section>
+        <h4>Money Tools</h4>
+        <div class="tool-list">
+          <a class="tool-link" data-tool="cash" data-label="Cash Counter" href="#/cash">Cash Counter</a>
+          <a class="tool-link" data-tool="tax" data-label="Tax Calculator" href="#/tax">Tax Calculator</a>
+        </div>
+      </div>
+
+      <div class="nav-section" data-section>
+        <h4>Coming Soon</h4>
+        <div class="tool-list">
+          <span class="tool-link disabled" data-label="Payroll Checker">Payroll Checker</span>
+          <span class="tool-link disabled" data-label="Daily Cashbook">Daily Cashbook</span>
+          <span class="tool-link disabled" data-label="Sales Summary">Sales Summary</span>
+          <span class="tool-link disabled" data-label="WhatsApp Formatter">WhatsApp Formatter</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="tool-title">
+          <div class="eyebrow">Current Tool</div>
+          <h1 id="toolName">Cash Counter</h1>
+        </div>
+
+        <div class="top-actions">
+          <button class="btn ghost" id="copyLink" type="button">Copy link</button>
+          <span class="copy-status" id="copyStatus" aria-live="polite"></span>
+
+          <label class="switch">
+            <input type="checkbox" id="screenshotToggle" />
+            <span class="slider"></span>
+            <span class="switch-label">Screenshot mode</span>
+          </label>
+
+          <label class="switch">
+            <input type="checkbox" id="darkToggle" />
+            <span class="slider"></span>
+            <span class="switch-label">Dark mode</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="frame-shell">
+          <iframe id="toolFrame" title="Tool content" src="cash-counter.html"></iframe>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <button class="exit-screenshot" id="exitScreenshot" type="button">Exit Screenshot Mode</button>
+
+  <script src="assets/toolhub.js" defer></script>
+</body>
+</html>
